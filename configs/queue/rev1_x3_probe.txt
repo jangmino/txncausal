@@ -1,0 +1,27 @@
+# Tuning of TxnPool, all unseen neighbours of the selected configuration, run after the search had stopped (scripts/rev1_expand_queue.py). Validation, seeds 0-4.
+# One job per line: <model> <seed> [mvcp-train options]. Results directory in README.md: results/rev1_katchers
+txn_pool 0 --dim 64 --dropout 0.3 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 0 --dim 256 --dropout 0.3 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 0 --dim 128 --dropout 0.1 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 0 --dim 128 --dropout 0.5 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 0 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool 1 --dim 64 --dropout 0.3 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 1 --dim 256 --dropout 0.3 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 1 --dim 128 --dropout 0.1 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 1 --dim 128 --dropout 0.5 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 1 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool 2 --dim 64 --dropout 0.3 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 2 --dim 256 --dropout 0.3 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 2 --dim 128 --dropout 0.1 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 2 --dim 128 --dropout 0.5 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 2 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool 3 --dim 64 --dropout 0.3 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 3 --dim 256 --dropout 0.3 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 3 --dim 128 --dropout 0.1 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 3 --dim 128 --dropout 0.5 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 3 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool 4 --dim 64 --dropout 0.3 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 4 --dim 256 --dropout 0.3 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 4 --dim 128 --dropout 0.1 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 4 --dim 128 --dropout 0.5 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 4 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val

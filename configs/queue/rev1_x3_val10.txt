@@ -1,0 +1,22 @@
+# TxnPool with and without FW at the selected configuration, validation seeds 0-9 (choice of the representative).
+# One job per line: <model> <seed> [mvcp-train options]. Results directory in README.md: results/rev1_katchers
+txn_pool 0 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool_final2 0 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool 1 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool_final2 1 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool 2 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool_final2 2 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool 3 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool_final2 3 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool 4 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool_final2 4 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool 5 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool_final2 5 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool 6 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool_final2 6 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool 7 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool_final2 7 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool 8 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool_final2 8 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool 9 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val
+txn_pool_final2 9 --dim 128 --dropout 0.3 --lr 0.000125 --epochs 500 --eval-split val

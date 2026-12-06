@@ -11,6 +11,7 @@ results/
 artifacts/
 PREFLIGHT.md
 DATASTATS.md
+DATA_DESCRIPTION.md
 
 # downloaded or generated data (README.md, "Data")
 data/instacart_raw/

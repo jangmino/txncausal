@@ -11,11 +11,12 @@ readout, with:
     transaction k predicts each item of transaction k+1 (one CE term per item), and the
     last transaction predicts the held-out target.
 
-The model is invariant to the order of the items within a transaction (Section IV-D of
+The model is invariant to the order of the items within a transaction (Section IV-G of
 the paper; tests/test_txn_causal.py).
 
-The variants screened on validation data (Appendix B of the paper) are flags of the
-same encoder; the model of the paper uses none of them except final_weight (FW):
+The variants screened on validation data (Section S2 of the paper's supplementary
+material) are flags of the same encoder; the model of the paper uses none of them
+except final_weight (FW):
   readout='blend' (H1): transaction k's state = g * mean(txn k tokens)
       + (1 - g) * attnpool(tokens of txns <= k), g = sigmoid(learned vector) -- a
       global-preference channel next to the last-order mean; both pools are
@@ -41,6 +42,14 @@ same encoder; the model of the paper uses none of them except final_weight (FW):
       CE term by 1/|next basket| (every transition counts once); final_weight multiplies
       the held-out-target term; k2_weight adds CE of txn k+2's items from state k
       (collator k2=True emits those triplets).
+  mask='item' (target/mask decomposition, the research plan): SASRec's
+      item-causal mask instead of the block-causal one, with the next-transaction targets
+      kept -- a token sees earlier tokens only, so no state sees the order it predicts,
+      but the order INSIDE a transaction enters again (not invariant; a diagnostic
+      variant, not a proposed model).
+  readout='last' (same plan): transaction k's state = the hidden state of its last token
+      (under mask='item' the only token that has seen the whole transaction); with
+      pos='item' this is SASRec's encoder and readout with TxnCausal's targets.
 """
 from __future__ import annotations
 
@@ -102,7 +111,8 @@ class TxnCausalEncoder(TxnTransformerEncoder):
     def __init__(self, dim: int, max_seq_len: int, max_num_txn: int, nhead: int = 4,
                  num_layers: int = 2, dropout: float = 0.1, readout: str = "mean",
                  rel_bias: bool = False, abs_pos: bool = True, order_size: bool = False,
-                 local_first: bool = False, len_split: bool = False, pos: str = "txn"):
+                 local_first: bool = False, len_split: bool = False, pos: str = "txn",
+                 mask: str = "block"):
         # pos='item' (component ablation, the research plan): item-level
         # positions under the block-causal mask and next-transaction targets; the
         # intra-order invariance is lost by design
@@ -110,7 +120,11 @@ class TxnCausalEncoder(TxnTransformerEncoder):
         super().__init__(dim, max_seq_len, max_num_txn, pos_mode=pos,
                          pool_mode="last_txn_mean", nhead=nhead, num_layers=num_layers,
                          dropout=dropout)
-        assert readout in ("mean", "blend", "blend_emb")
+        assert readout in ("mean", "blend", "blend_emb", "last")
+        assert mask in ("block", "item")
+        assert mask == "block" or not (rel_bias or local_first), \
+            "mask='item' with rel_bias / local_first is not implemented"
+        self.mask = mask
         self.nhead = nhead
         self.len_split = len_split        # encode long and short rows separately
         self.max_num_txn = max_num_txn
@@ -159,7 +173,11 @@ class TxnCausalEncoder(TxnTransformerEncoder):
         x = self.dropout(self.input_norm(x))
         tp = batch["txn_pos"]
         eye = torch.eye(x.size(1), dtype=torch.bool, device=x.device)
-        blocked = (tp[:, None, :] > tp[:, :, None]) | batch["pad_mask"][:, None, :]
+        if self.mask == "item":       # SASRec's mask: key position <= query position
+            later = torch.ones_like(eye).triu(1)[None]
+        else:                         # block-causal: key transaction <= query transaction
+            later = tp[:, None, :] > tp[:, :, None]
+        blocked = later | batch["pad_mask"][:, None, :]
         blocked = blocked & ~eye      # keeps all-PAD query rows finite (never read)
         mask = blocked.repeat_interleave(self.nhead, dim=0)
         if self.rel_bias is not None:
@@ -190,6 +208,12 @@ class TxnCausalEncoder(TxnTransformerEncoder):
         ks = torch.arange(1, self.max_num_txn + 1, device=h.device)
         member = ((batch["txn_pos"][:, None, :] == ks[None, :, None])
                   & ~batch["pad_mask"][:, None, :]).float()                     # (B,K,L)
+        if self.readout == "last":
+            # the last (newest) token of each transaction; absent transactions stay zero
+            where = torch.arange(1, h.size(1) + 1, device=h.device)
+            last = (member * where).argmax(-1)                                  # (B,K)
+            states = h[torch.arange(h.size(0), device=h.device)[:, None], last]
+            return states * member.any(-1, keepdim=True)
         states = (member @ h) / member.sum(-1, keepdim=True).clamp_min(1.0)    # (B,K,D)
         if self.readout == "mean":
             return states
@@ -207,6 +231,8 @@ class TxnCausalEncoder(TxnTransformerEncoder):
         h = self.hidden_states(item_embedding, batch)
         if self.readout == "mean":
             return masked_mean(h, batch["last_txn"])
+        if self.readout == "last":    # the newest token = the last transaction's last token
+            return h[:, -1, :] * (~batch["pad_mask"]).any(1, keepdim=True)
         # newest token's transaction; users without history keep the zero vector
         last = (batch["txn_pos"][:, -1] - 1).clamp_min(0)
         out = self.txn_states(h, batch, item_embedding)[

@@ -1,0 +1,4 @@
+# The re-drawn split with fold 1 as the test users (--fold 1): SASRec-T+FW and TxnCausal-T+FW, validation, seed 0, before the registered runs.
+# One job per line: <model> <seed> [mvcp-train options]. Results directory in README.md: results/rev1_fold1
+sasrec_final2 0 --dim 128 --dropout 0.5 --lr 0.00025 --fold 1 --eval-split val
+txf_txn_causal_final2 0 --dim 128 --dropout 0.3 --lr 0.00025 --fold 1 --eval-split val

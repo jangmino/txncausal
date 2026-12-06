@@ -16,6 +16,12 @@ in two files.
 
 The files are UTF-8 with a byte-order mark. Product and category names are in Korean.
 
+The experiment on new test users of the paper adds no data. `mvcp-train --fold j` (j = 1
+to 4) re-draws the split from the same three files: the 13,429 users of the training and
+validation files are divided at random, with a fixed seed, into four folds; fold j
+becomes the test users, the next fold the validation users, and all other users,
+including those of `test_data.csv`, the training users.
+
 ### Columns
 
 The ID-based models read four columns.
@@ -58,6 +64,12 @@ Purchase Data: A Bidirectional Encoder Representations from Transformers-Based A
 The Katcher's data were provided by Katcher's for the study of Park and Oh (2024) and
 were made public with that study. The files here are redistributed for research use. If
 you use them, cite the paper of this repository and Park and Oh (2024).
+
+### Per-user records
+
+`../records/` holds the per-user records of the test runs on all three datasets. A record
+is a user index of our split, stratum flags, and the metrics of that user; no row, item,
+transaction, or timestamp of a dataset is in it (`records/README.md`).
 
 ## Instacart
 

@@ -1,0 +1,22 @@
+# New test users (pre-registered, comparisons F1 and F2 of the paper): fold 4 as the test users, SASRec-T+FW and TxnCausal-T+FW at fixed hyperparameters, seeds 200-209.
+# One job per line: <model> <seed> [mvcp-train options]. Results directory in README.md: results/rev1_fold4
+sasrec_final2 200 --dim 128 --dropout 0.5 --lr 0.00025 --fold 4
+txf_txn_causal_final2 200 --dim 128 --dropout 0.3 --lr 0.00025 --fold 4
+sasrec_final2 201 --dim 128 --dropout 0.5 --lr 0.00025 --fold 4
+txf_txn_causal_final2 201 --dim 128 --dropout 0.3 --lr 0.00025 --fold 4
+sasrec_final2 202 --dim 128 --dropout 0.5 --lr 0.00025 --fold 4
+txf_txn_causal_final2 202 --dim 128 --dropout 0.3 --lr 0.00025 --fold 4
+sasrec_final2 203 --dim 128 --dropout 0.5 --lr 0.00025 --fold 4
+txf_txn_causal_final2 203 --dim 128 --dropout 0.3 --lr 0.00025 --fold 4
+sasrec_final2 204 --dim 128 --dropout 0.5 --lr 0.00025 --fold 4
+txf_txn_causal_final2 204 --dim 128 --dropout 0.3 --lr 0.00025 --fold 4
+sasrec_final2 205 --dim 128 --dropout 0.5 --lr 0.00025 --fold 4
+txf_txn_causal_final2 205 --dim 128 --dropout 0.3 --lr 0.00025 --fold 4
+sasrec_final2 206 --dim 128 --dropout 0.5 --lr 0.00025 --fold 4
+txf_txn_causal_final2 206 --dim 128 --dropout 0.3 --lr 0.00025 --fold 4
+sasrec_final2 207 --dim 128 --dropout 0.5 --lr 0.00025 --fold 4
+txf_txn_causal_final2 207 --dim 128 --dropout 0.3 --lr 0.00025 --fold 4
+sasrec_final2 208 --dim 128 --dropout 0.5 --lr 0.00025 --fold 4
+txf_txn_causal_final2 208 --dim 128 --dropout 0.3 --lr 0.00025 --fold 4
+sasrec_final2 209 --dim 128 --dropout 0.5 --lr 0.00025 --fold 4
+txf_txn_causal_final2 209 --dim 128 --dropout 0.3 --lr 0.00025 --fold 4

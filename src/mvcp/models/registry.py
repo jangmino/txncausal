@@ -57,6 +57,28 @@ RUNGS: dict[str, dict] = {
     "txf_txn_causal_itempos_final2":  {"kind": "txn_causal", "pos": "item", "final_weight": 2.0},
     "bert4rec_txnpos":            {"kind": "bert4rec", "pos": "txn"},
     "bert4rec_txnpos_final2":     {"kind": "bert4rec", "pos": "txn", "final_weight": 2.0},
+    # revision 1
+    # X1, targets vs mask: SASRec's positions and item-causal mask with TxnCausal's
+    # next-transaction targets, read from each transaction's last token (NT-last) or from
+    # the mean of its tokens (NT-mean). SASRec -> NT-last changes the targets only,
+    # NT-mean -> txf_txn_causal_itempos the mask only
+    "sasrec_ntx":                 {"kind": "txn_causal", "pos": "item", "mask": "item",
+                                   "readout": "last"},
+    "sasrec_ntx_final2":          {"kind": "txn_causal", "pos": "item", "mask": "item",
+                                   "readout": "last", "final_weight": 2.0},
+    "sasrec_ntx_mean":            {"kind": "txn_causal", "pos": "item", "mask": "item"},
+    "sasrec_ntx_mean_final2":     {"kind": "txn_causal", "pos": "item", "mask": "item",
+                                   "final_weight": 2.0},
+    # X2, sensitivity to the final-target weight (lambda = 2 is the *_final2 pair)
+    "sasrec_final1.5":            {"kind": "sasrec", "final_weight": 1.5},
+    "sasrec_final3":              {"kind": "sasrec", "final_weight": 3.0},
+    "sasrec_final4":              {"kind": "sasrec", "final_weight": 4.0},
+    "txf_txn_causal_final1.5":    {"kind": "txn_causal", "final_weight": 1.5},
+    "txf_txn_causal_final3":      {"kind": "txn_causal", "final_weight": 3.0},
+    # X3a, the simplest transaction-aware encoder: one token per transaction (the mean of
+    # its item embeddings), a causal transformer over transactions, next-transaction targets
+    "txn_pool":                   {"kind": "txn_hier", "set_layer": False},
+    "txn_pool_final2":            {"kind": "txn_hier", "set_layer": False, "final_weight": 2.0},
 }
 # TxnCausalModel flags (the rest of a txn_causal spec configures the encoder)
 _TXN_MODEL_KEYS = ("cloze", "basket_norm", "final_weight", "k2_weight", "token_weight")
@@ -93,12 +115,14 @@ def build_model(name: str, num_items: int, dim: int = 64, max_seq_len: int = 64,
                                abs_pos=spec.get("abs_pos", True),
                                order_size=spec.get("order_size", False),
                                local_first=spec.get("local_first", False),
-                               len_split=len_split, pos=spec.get("pos", "txn"))
+                               len_split=len_split, pos=spec.get("pos", "txn"),
+                               mask=spec.get("mask", "block"))
         collator = TxnCausalCollator(max_seq_len, max_num_txn,
                                      k2=spec.get("k2_weight", 0.0) > 0)
     elif kind == "txn_hier":
         enc = TxnHierEncoder(dim, max_seq_len, max_num_txn, nhead=nhead,
-                             num_layers=num_layers, dropout=dropout)
+                             num_layers=num_layers, dropout=dropout,
+                             set_layer=spec.get("set_layer", True))
         collator = TxnCausalCollator(max_seq_len, max_num_txn)
     else:
         raise ValueError(kind)

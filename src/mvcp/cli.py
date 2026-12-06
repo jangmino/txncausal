@@ -111,6 +111,9 @@ def _train_parser() -> argparse.ArgumentParser:
                                        "rees46", "rees46_logged"),
                     default="katchers",
                     help="dataset (configs/data/<name>.yaml); keep one --out dir per dataset")
+    ap.add_argument("--fold", type=int, choices=(1, 2, 3, 4), default=None,
+                    help="Katcher's only: re-drawn user split with this fold as the test "
+                         "users (mvcp.data.folds; suffixes name)")
     ap.add_argument("--max-seq-len", type=int, default=None,
                     help="override the data yaml item window (suffixes name)")
     ap.add_argument("--max-num-txn", type=int, default=None,
@@ -135,6 +138,7 @@ def _result_name(a) -> str:
         + (f"_L{a.max_seq_len}" if a.max_seq_len is not None else "") \
         + (f"_T{a.max_num_txn}" if a.max_num_txn is not None else "") \
         + (f"_mp{a.mask_prob:g}" if a.mask_prob is not None else "") \
+        + (f"_fold{a.fold}" if a.fold is not None else "") \
         + ("_val" if a.eval_split == "val" else "")
 
 
@@ -143,6 +147,10 @@ def train() -> None:
     a = ap.parse_args()
     if a.mask_prob is not None and not a.model.startswith("bert4rec"):
         ap.error("--mask-prob is a bert4rec option")
+    if a.fold is not None and (a.data != "katchers" or a.negatives != "corrected"):
+        ap.error("--fold re-draws the Katcher's users; it needs --data katchers and the "
+                 "default --negatives corrected (the published negatives cover the "
+                 "original test users only)")
     name = _result_name(a)
     if a.skip_existing and Path(a.out, f"{name}_seed{a.seed}.json").exists() \
             and Path(a.out, "per_user", f"{name}_seed{a.seed}.json.gz").exists():
@@ -169,6 +177,9 @@ def train() -> None:
                            strata=tuple(dcfg.get("strata", ())))
     else:
         b = _bundle()
+    if a.fold is not None:
+        from .data.folds import refold
+        b.seqs = refold(b.seqs, a.fold)
 
     train_seqs = b.seqs["train"]
     if a.max_users:
@@ -227,6 +238,8 @@ def train() -> None:
     }
     if a.data != "katchers":
         out["data"] = a.data
+    if a.fold is not None:
+        out["fold"] = a.fold
     if "aux" in res:   # R5: the second target ranked inside the candidate subset
         out["r5"] = res["aux"]
     Path(a.out).mkdir(parents=True, exist_ok=True)

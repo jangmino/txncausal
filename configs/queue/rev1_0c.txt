@@ -1,0 +1,16 @@
+# Models added in the revision, first runs at the hyperparameters of their parents (validation, seed 0); the same cells as in the grids and in rev1_x2.
+# One job per line: <model> <seed> [mvcp-train options]. Results directory in README.md: results/rev1_katchers
+sasrec_ntx 0 --dim 128 --dropout 0.5 --lr 0.00025 --epochs 500 --eval-split val
+sasrec_ntx_final2 0 --dim 128 --dropout 0.5 --lr 0.00025 --epochs 500 --eval-split val
+sasrec_ntx_final2 0 --dim 128 --dropout 0.3 --lr 0.00025 --epochs 500 --eval-split val
+sasrec_ntx_mean 0 --dim 128 --dropout 0.3 --lr 0.00025 --epochs 500 --eval-split val
+sasrec_ntx_mean_final2 0 --dim 128 --dropout 0.3 --lr 0.00025 --epochs 500 --eval-split val
+sasrec_ntx_mean_final2 0 --dim 128 --dropout 0.5 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool 0 --dim 128 --dropout 0.3 --lr 0.00025 --epochs 500 --eval-split val
+txn_pool_final2 0 --dim 128 --dropout 0.3 --lr 0.00025 --epochs 500 --eval-split val
+sasrec_final1.5 0 --dim 128 --dropout 0.5 --lr 0.00025 --eval-split val
+sasrec_final3 0 --dim 128 --dropout 0.5 --lr 0.00025 --eval-split val
+sasrec_final4 0 --dim 128 --dropout 0.5 --lr 0.00025 --eval-split val
+txf_txn_causal_final1.5 0 --dim 128 --dropout 0.3 --lr 0.00025 --eval-split val
+txf_txn_causal_final3 0 --dim 128 --dropout 0.3 --lr 0.00025 --eval-split val
+txf_txn_causal_final4 0 --dim 128 --dropout 0.3 --lr 0.00025 --eval-split val

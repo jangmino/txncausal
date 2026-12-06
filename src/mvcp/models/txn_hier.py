@@ -1,4 +1,4 @@
-"""Hierarchical set -> sequence encoder, one of the screened variants (Appendix B of the paper).
+"""Hierarchical set -> sequence encoder, one of the screened variants (Section S2 of the supplementary material).
 
   * order encoder: one intra-order self-attention layer (a token sees only its own order,
     no positions) + mean pooling -> one vector per order, permutation-invariant;
@@ -18,13 +18,15 @@ import torch.nn as nn
 
 class TxnHierEncoder(nn.Module):
     def __init__(self, dim: int, max_seq_len: int, max_num_txn: int, nhead: int = 4,
-                 num_layers: int = 2, dropout: float = 0.1):
+                 num_layers: int = 2, dropout: float = 0.1, set_layer: bool = True):
         super().__init__()
         self.nhead = nhead
         self.max_num_txn = max_num_txn
+        # set_layer=False (txn_pool, the research plan): no intra-order
+        # attention -- an order's token is the plain mean of its item embeddings
         self.set_layer = nn.TransformerEncoderLayer(
             d_model=dim, nhead=nhead, dim_feedforward=dim * 4, dropout=dropout,
-            batch_first=True, norm_first=True)
+            batch_first=True, norm_first=True) if set_layer else None
         self.pos_emb = nn.Embedding(max_num_txn + 1, dim, padding_idx=0)   # 0 = no order
         nn.init.normal_(self.pos_emb.weight, std=0.02)        # item-embedding scale
         with torch.no_grad():
@@ -43,7 +45,8 @@ class TxnHierEncoder(nn.Module):
         x = item_embedding(batch["item_tokens"])                               # (B,L,D)
         eye = torch.eye(x.size(1), dtype=torch.bool, device=x.device)
         other = (tp[:, :, None] != tp[:, None, :]) | pad[:, None, :]   # other order / PAD
-        x = self.set_layer(x, src_mask=(other & ~eye).repeat_interleave(self.nhead, dim=0))
+        if self.set_layer is not None:
+            x = self.set_layer(x, src_mask=(other & ~eye).repeat_interleave(self.nhead, dim=0))
         ks = torch.arange(1, self.max_num_txn + 1, device=x.device)
         member = (tp[:, None, :] == ks[None, :, None]) & ~pad[:, None, :]      # (B,K,L)
         present = member.any(-1)                                                # (B,K)

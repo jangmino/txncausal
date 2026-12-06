@@ -1,4 +1,4 @@
-# Instacart, one more expansion round on validation data, run after the test runs (Appendix B of the paper). Validation, seeds 0-2.
+# Instacart, one more expansion round on validation data, run after the test runs (Section S2 of the supplementary material of the paper). Validation, seeds 0-2.
 # One job per line: <model> <seed> [mvcp-train options]. Results directory in README.md: results/instacart_all
 sasrec 0 --data instacart_all --dim 1024 --dropout 0.3 --lr 0.001 --eval-split val
 sasrec 0 --data instacart_all --dim 512 --dropout 0.1 --lr 0.001 --eval-split val

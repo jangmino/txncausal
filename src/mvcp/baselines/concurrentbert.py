@@ -15,7 +15,8 @@ each test user is scored on the 1:49 negatives released with the study, with mid
 tie-break, denominator 3358, and per-user records. Output matches the mvcp results layout
 (per_user gz has full={} since the full catalog is not ranked in this mode).
 
-``prep --text`` and ``prep --cand`` select the two versions of Appendix A of the paper:
+``prep --text`` and ``prep --cand`` select the two versions of Section S1 of the paper's
+supplementary material:
 the released code as is (aspublished, asis), and the retrained version in which the
 history is in every prompt and one text per product is used for all candidates
 (repaired, canonical).
@@ -52,8 +53,8 @@ def compile_order_history_repaired(user_prompt, tokenizer, item_max):
     """History builder of the retrained version: every order line is merged into the
     prompt -- chronological, dates on every line, '[동시구매]' marker, items
     comma-joined -- with the same greedy stop at the 512-token pair budget. (The
-    released builder merges the history on its overflow path only; Appendix A of the
-    paper.)"""
+    released builder merges the history on its overflow path only; Section S1 of the
+    supplementary material of the paper.)"""
     user_text = "## 주문 히스토리"
     for date, group in user_prompt.groupby("initial_paid_at", sort=False):
         items = []
